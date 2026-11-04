@@ -272,7 +272,7 @@ class Crm_Client(TcDataClass):
     referee_code: str = ""
     sponsor_code: str = ""
     promo_code: str = ""
-    discounts: int | None = None
+    discounts: int = 0
     preferred_payment_method: str | None = None
     slimpay_mandate_status: str | None = None
     sponsor_nb_use: int = 0
