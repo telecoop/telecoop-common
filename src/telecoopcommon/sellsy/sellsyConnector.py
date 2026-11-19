@@ -21,6 +21,7 @@ from .sellsyError import (
 )
 from .sellsyMemberOpportunity import SellsyMemberOpportunity
 from .sellsyOpportunity import SellsyOpportunity
+from .sellsyProspect import SellsyProspect
 from .utils import sellsyValues
 
 
@@ -250,6 +251,11 @@ class TcSellsyConnector(TcSellsyConnectorBase):
         c.loadWithValues(self.getClientValues(id))
         return c
 
+    def getProspect(self, id: int):
+        c = SellsyProspect(id)
+        c.loadWithValues(self.getProspectValues(id))
+        return c
+
     def getClientValues(self, id: int):
         cli = self.api(method="Client.getOne", params={"clientid": id})
 
@@ -419,6 +425,104 @@ class TcSellsyConnector(TcSellsyConnectorBase):
 
         return result
 
+    def getProspectValues(self, id: int):
+        cli = self.api(method="Prospects.getOne", params={"id": id})
+        print(json.dumps(cli, indent=2, default=str))
+
+        mainContactId = cli["client"]["maincontactid"]
+
+        result = {
+            "ident": cli["client"]["ident"],
+            "type": cli["client"]["type"],
+            "joindate": cli["client"]["joindate"],
+            "people_name": "",
+            "people_forename": "",
+            "email": "",
+            "mobile": "",
+            "maincontactid": mainContactId,
+            "addr_part1": "",
+            "addr_zip": "",
+            "addr_town": "",
+            "addr_countrycode": "",
+            "contacts": {},
+            "smartTags": cli["tags"],
+            "score": cli["score"]["value"],
+            "stickyNote": cli["client"]["stickyNote"],
+            "corpType": cli["corporation"]["type"],
+        }
+        customFields = {
+            "societaire": {"code": "societaire", "textval": ""},
+            "categorie-societaire": {
+                "code": "categorie-societaire",
+                "formatted_value": "",
+            },
+            "lieunaissance": {"code": "lieunaissance", "textval": ""},
+            "datenaissance": {"code": "datenaissance", "formatted_ymd": ""},
+        }
+        # Name + person data
+        if cli["client"]["type"] == "person":
+            contact = (
+                cli["contact"] if "contact" in cli else cli["contacts"][mainContactId]
+            )
+            civility = "M" if contact["civil"] == "man" else "Mme"
+            result["name"] = f"{civility} {contact['name']} {contact['forename']}"
+            result["email"] = contact["email"]
+            result["mobile"] = contact["mobile"]
+            result["people_name"] = contact["name"]
+            result["people_forename"] = contact["forename"]
+        elif cli["client"]["type"] == "corporation":
+            corporation = cli["corporation"]
+            result["name"] = corporation["name"]
+            result["email"] = corporation["email"]
+            result["mobile"] = corporation["mobile"]
+        # Contacts
+        if "contacts" in cli and mainContactId in cli["contacts"]:
+            result["contacts"][mainContactId] = cli["contacts"][mainContactId]
+            for contactId, contact in cli["contacts"].items():
+                if contact["isBillingContact"]:
+                    result["contacts"][contactId] = contact
+        elif "contact" in cli:
+            result["contacts"][mainContactId] = cli["contact"]
+        for addr in cli["address"]:
+            if addr["name"] == "Address principale":
+                result["addr_part1"] = addr["part"]
+                result["addr_zip"] = addr["zip"]
+                result["addr_town"] = addr["town"]
+                result["addr_countrycode"] = addr["countrycode"]
+        # Custom fields
+        for ln in cli["customFields"]:
+            fields = ln["list"].values() if isinstance(ln["list"], dict) else ln["list"]
+            for f in fields:
+                if "code" in f:
+                    code = f["code"]
+                    textFields = [
+                        "societaire",
+                        "lieunaissance",
+                    ]
+                    selectFields = [
+                        "categorie-societaire",
+                    ]
+                    dateFields = [
+                        "datenaissance",
+                    ]
+                    intFields = []
+                    if code in textFields:
+                        customFields[code]["textval"] = f["defaultValue"]
+                    elif code in selectFields and "formatted_value" in f:
+                        customFields[code]["formatted_value"] = f["formatted_value"]
+                    elif code in ["facture-unique", "abo-telecommown"]:
+                        customFields[code]["boolval"] = f["defaultValue"] == "Y"
+                    elif code in intFields:
+                        try:
+                            customFields[code]["numericval"] = int(f["defaultValue"])
+                        except ValueError:
+                            customFields[code]["numericval"] = 0
+                    elif code in dateFields and "formatted_ymd" in f:
+                        customFields[code]["formatted_ymd"] = f["formatted_ymd"]
+        result["customfields"] = customFields.values()
+
+        return result
+
     def getClientFromRef(self, ref: str) -> SellsyClient:
         params = {"search": {"ident": ref}}
         clients = self.api(method="Client.getList", params=params)
@@ -500,6 +604,40 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                 params["pagination"]["pagenum"] = currentPage
                 clients = self.api(method="Client.getList", params=params)
                 infos = clients["infos"]
+
+        return result
+
+    def getProspects(self, includeMembers=False, includeNoRef=False, searchParams=None):
+        result = {}
+        params = {"pagination": {"nbperpage": 1000, "pagenum": 1}}
+        if searchParams:
+            params["search"] = searchParams
+        prospects = self.api(method="Prospects.getList", params=params)
+        print(json.dumps(prospects, indent=2, default=str))
+        infos = prospects["infos"]
+        nbPages = infos["nbpages"]
+        currentPage = 1
+        while currentPage <= nbPages:
+            self.logger.debug(f"Processing page {currentPage}/{nbPages}")
+            for prospectId, prospect in prospects["result"].items():
+                if prospect["ident"] == "CLI00001001":
+                    # Référence ayant servie de test lors de la mise en prod du parcours souscription
+                    continue
+
+                cli = SellsyProspect(prospectId)
+                cli.loadWithValues(prospect)
+                if (
+                    (prospect["ident"] is not None or includeNoRef)
+                    and prospect["ident"] not in ["", "-1"]
+                ) or (cli.member and includeMembers):
+                    result[prospectId] = cli
+
+            currentPage += 1
+            if infos["pagenum"] <= nbPages:
+                params["pagination"]["pagenum"] = currentPage
+                prospects = self.api(method="Prospects.getList", params=params)
+                print(json.dumps(prospects, indent=2, default=str))
+                infos = prospects["infos"]
 
         return result
 

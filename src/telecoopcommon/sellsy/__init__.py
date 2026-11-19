@@ -7,4 +7,5 @@ from .sellsyFile import SellsyFile as SellsyFile
 from .sellsyInvoice import SellsyInvoice as SellsyInvoice
 from .sellsyMemberOpportunity import SellsyMemberOpportunity as SellsyMemberOpportunity
 from .sellsyOpportunity import SellsyOpportunity as SellsyOpportunity
+from .sellsyProspect import SellsyProspect as SellsyProspect
 from .utils import sellsyValues as sellsyValues

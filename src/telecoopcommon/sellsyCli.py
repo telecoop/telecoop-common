@@ -1,6 +1,8 @@
 import json
 
-from .sellsy import SellsyClient, SellsyOpportunity
+from telecoopcommon.sellsy.sellsyProspect import SellsyProspect
+
+from .sellsy import SellsyClient, SellsyOpportunity, SellsyProspect
 from .sellsy.utils import sellsyValues
 
 
@@ -20,6 +22,20 @@ def getOpportunity(runner):
     print(o.sourceId)
     print(o.sourceName)
     print(o.stepName)
+
+
+def getProspect(runner):
+    id = runner.getArg("Prospect id")
+    sellsyConnector = runner.getSellsyConnector()
+    p = SellsyProspect(id)
+    p.load(sellsyConnector)
+    print(p)
+
+
+def getProspects(runner):
+    sellsyConnector = runner.getSellsyConnector()
+    prospects = sellsyConnector.getProspects()
+    print(json.dumps(prospects, indent=2, default=str))
 
 
 def getClient(runner):
@@ -57,6 +73,8 @@ def getService(runner):
 
 commands = {
     "get-client": lambda runner: getClient(runner),
+    "get-prospect": lambda runner: getProspect(runner),
+    "get-prospects": lambda runner: getProspects(runner),
     "get-opportunity": lambda runner: getOpportunity(runner),
     "get-services": lambda runner: print(
         json.dumps(runner.getSellsyConnector().getServices(), indent=2)
