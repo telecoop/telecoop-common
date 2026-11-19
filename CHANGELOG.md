@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.39.0 (2026-11-19)
+
+### Features
+
+- **sellsy:** added prospects (0cf7873)
+
 ## 1.38.1 (2026-11-10)
 
 ### Bug Fixes
