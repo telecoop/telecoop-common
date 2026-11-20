@@ -89,6 +89,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                         "E_OBJ_NOT_LOADABLE",
                         "E_PARAM_MISSING",
                         "E_OBJ_NOT_EDITABLE",
+                        "E_PARAM_INVALID",
                     ]:
                         if retry < 1:
                             self.logger.warning(f"{e} params={params}")
