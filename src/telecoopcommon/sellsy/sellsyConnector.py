@@ -247,9 +247,9 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                 break
         return optinDate
 
-    def getClient(self, id: int):
-        c = SellsyClient(id)
-        c.loadWithValues(self.getClientValues(id))
+    def getClient(self, clientId: int):
+        c = SellsyClient(clientId)
+        c.loadWithValues(self.getClientValues(clientId))
         return c
 
     def getProspect(self, id: int):
