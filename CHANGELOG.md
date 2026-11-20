@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.40.1 (2026-11-20)
+
+### Bug Fixes
+
+- **prospect:** somehow forgot a git add, oupsie (e068c33)
+
 ## 1.40.0 (2026-11-20)
 
 ### Features

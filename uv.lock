@@ -888,7 +888,7 @@ wheels = [
 
 [[package]]
 name = "telecoopcommon"
-version = "1.40.0"
+version = "1.40.1"
 source = { editable = "." }
 dependencies = [
     { name = "inflection" },
