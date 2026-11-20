@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.40.0 (2026-11-20)
+
+### Features
+
+- **sellsy:** don't retry on E_PARAM_INVALID (7c79600)
+
+### Bug Fixes
+
+- **sellsy:** fix plan references in sellsyValues (cdc4069)
+- **sellsy:** rename id to clientId in getClient function (b0c9cbd)
+- **model:** set default client discounts to 0 (ced8552)
+
 ## 1.39.0 (2026-11-19)
 
 ### Features
