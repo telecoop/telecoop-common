@@ -197,6 +197,9 @@ class TcSellsyConnector(TcSellsyConnectorBase):
         elif data["eventType"] == "creditnote":
             params["task"]["relatedtype"] = "creditnote"
             params["task"]["relatedid"] = data["eventId"]
+        elif data["eventType"] == "client":
+            params["task"]["relatedtype"] = "third"
+            params["task"]["relatedid"] = data["eventId"]
         elif data["eventType"] in ["acompte", "avoir", "line-out"]:
             params["task"]["relatedtype"] = "third"
             params["task"]["relatedid"] = data["sellsyId"]
