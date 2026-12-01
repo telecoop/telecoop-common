@@ -5,6 +5,11 @@ from time import sleep
 
 import requests
 
+from telecoopcommon.operators.tcBaseOperatorConnector import (
+    OperatorError,
+    TcBaseOperatorConnector,
+)
+
 
 class DataStatus(Enum):
     OFF = "N"
@@ -18,9 +23,8 @@ class ForeignStatus(Enum):
     ROAMING = "IR"
 
 
-class BazileError(Exception):
-    statusCode = None
-    pass
+class BazileError(OperatorError):
+    operator = "Bazile"
 
 
 class BazileAuthError(Exception):
@@ -28,7 +32,7 @@ class BazileAuthError(Exception):
     pass
 
 
-class BazileConnector:
+class BazileConnector(TcBaseOperatorConnector):
     def __init__(self, conf: dict, logger):
         self.host = conf["host"]
         self.login = conf["login"]
@@ -66,6 +70,12 @@ class BazileConnector:
         while retry >= 0:
             try:
                 response = requests.get(url, headers=headers)
+            except requests.exceptions.HTTPError as excp:
+                raise BazileError(
+                    f"Could not get response when calling url={url}"
+                ) from excp
+
+            try:
                 if response.status_code != 200:
                     exc = BazileError(
                         f"Got code {response.status_code} \n{response.text}"
@@ -301,7 +311,7 @@ class BazileConnector:
 
         return history
 
-    def getActivationDate(self, nsce: str) -> str | None:
+    def getActivationDate(self, nsce: str) -> datetime | None:
         history = self.getSimplePortaHistory(nsce)
         activationDate = None
         if history and "activated" in history:
@@ -373,7 +383,7 @@ class NormalizedBazileConnector(BazileConnector):
                 result["terminationDate"] = history["terminated"]
         return result
 
-    def getLineStatus(self, msisdn: str, nsce: str) -> str:
+    def getLineStatus(self, msisdn: str, nsce: str) -> str | None:
         response = self.getSimInfo(nsce)
         if response["msisdn"] and msisdn != response["msisdn"]:
             self.logger.warning(

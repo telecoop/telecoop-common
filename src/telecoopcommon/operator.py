@@ -28,7 +28,7 @@ class TelecomOperatorConnector:
         self.logger = logger
         self.cachetimeout = cachetimeout
 
-    def initConnector(self, operator):
+    def initConnector(self, operator: str) -> None:
         if operator.lower() == "bazile":
             self._connectors["bazile"] = {
                 "connector": NormalizedBazileConnector(
