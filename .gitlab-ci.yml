@@ -1,5 +1,5 @@
 variables:
-  UV_VERSION: "0.10.7"
+  UV_VERSION: "0.13.10"
   UV_SYSTEM_PYTHON: 1
   PYTHON_VERSION: "3.13"
   BASE_LAYER: trixie-slim

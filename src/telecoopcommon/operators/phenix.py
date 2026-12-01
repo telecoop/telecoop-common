@@ -2,16 +2,19 @@ import json
 from datetime import datetime, timedelta, timezone
 from time import sleep
 
-import pytz
 import requests
 
+from telecoopcommon.operators.tcBaseOperatorConnector import (
+    OperatorError,
+    TcBaseOperatorConnector,
+)
 
-class PhenixError(Exception):
-    statusCode: int | None = None
-    pass
+
+class PhenixError(OperatorError):
+    operator = "Phenix"
 
 
-class PhenixConnector:
+class PhenixConnector(TcBaseOperatorConnector):
     statusTranslate = {
         "disponible": "available",
         "active": "active",
@@ -72,6 +75,12 @@ class PhenixConnector:
         while retry >= 0:
             try:
                 response = requests.get(url, headers=headers, params=params, timeout=30)
+            except requests.exceptions.HTTPError as excp:
+                raise PhenixError(
+                    f"[Phenix] Could not get response when calling url={url}"
+                ) from excp
+
+            try:
                 if response.status_code != 200:
                     exc = PhenixError(
                         f"Got code {response.status_code} \n{response.text}"
@@ -138,22 +147,13 @@ class PhenixConnector:
             raise PhenixError("Non JSON response") from excp
         return result
 
-    @classmethod
-    def textToDate(cls, dateTxt: str) -> datetime | None:
-        return (
-            pytz.timezone("Europe/Paris").localize(datetime.fromisoformat(dateTxt))
-            if dateTxt is not None
-            else None
-        )
-
-    def getSimInfo(self, nsce: str) -> dict | None:
+    def getSimInfo(self, nsce: str) -> dict:
         urlSim = "/GsmApi/V2/GetInfoSim"
         try:
             responseSim = self.get(urlSim, data={"simSN": nsce.replace(" ", "")})
         except PhenixError as exp:
             if exp.statusCode in [404, 400]:
                 self.logger.warning(f"Nsce {nsce} not found")
-                return None
             raise exp
         if "etat" not in responseSim:
             raise PhenixError(f"Unknown response from Phenix {responseSim}")
@@ -189,7 +189,6 @@ class PhenixConnector:
             except PhenixError as exp:
                 if exp.statusCode in [404, 400]:
                     self.logger.warning(f"Nsce {nsce} not found")
-                    return None
                 raise exp
             if "etat" not in responseLine:
                 raise PhenixError(f"Unknown response from Phenix {responseLine}")
