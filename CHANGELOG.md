@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.41.0 (2026-12-01)
+
+### Bug Fixes
+
+- **sellsy:** add missing eventType 'client' (d0c48c5)
+
+### Features
+
+- **operator:** add base operator class, and add tests (8ac2d02)
+
 ## 1.40.1 (2026-11-20)
 
 ### Bug Fixes
