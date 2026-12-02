@@ -7,6 +7,7 @@ import pytz
 from telecoopcommon import sellsy
 from telecoopcommon.config import TcConfig
 from telecoopcommon.sellsy.sellsyConnector import TcSellsyConnector
+from telecoopcommon.sellsy.sellsyInvoice import SellsyInvoice
 
 parisTZ = pytz.timezone("Europe/Paris")
 
@@ -258,3 +259,10 @@ class TestSellsyV1:
 
     def test_getServices(self, test_connector: TcSellsyConnector):
         assert test_connector.getServices() != {}
+
+    @pytest.mark.skip("Can't test emailing in Sellsy Dev Env")
+    def test_sellsyInvoice_generateValidateAndSend(
+        self, test_connector: TcSellsyConnector
+    ):
+        invoice = SellsyInvoice(invoiceId="52697246", docType="invoice")
+        invoice.validateAndSend("test@telecoop.fr", test_connector)

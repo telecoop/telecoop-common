@@ -296,7 +296,8 @@ class SellsyInvoice:
         }
         connector.api(method="Document.updateStep", params=params)
 
-    def sendByMail(self, email, connector, templateId=None):
+    def sendByMail(self, email: str, connector: TcSellsyConnector, templateId=None):
+        sent = False
         if email:
             method = "Mails.sendOne"
             params = {
@@ -316,7 +317,7 @@ class SellsyInvoice:
                 params = {
                     "docid": self.id,
                     "email": {
-                        "doctype": "invoice",
+                        "doctype": self.docType,
                         "emails": [email],
                         "includeAttachments": "N",
                     },
@@ -327,12 +328,16 @@ class SellsyInvoice:
                 connector.logger.warning(
                     f"Whoops, something went wrong sending the email : {excp}"
                 )
+            else:
+                sent = True
         else:
             connector.logger.warning("Tried to send invoice to client without email")
 
-    def validateAndSend(self, email, connector):
+        return sent
+
+    def validateAndSend(self, email: str, connector: TcSellsyConnector) -> bool:
         self.validate(connector)
-        self.sendByMail(email, connector, None)
+        return self.sendByMail(email, connector, None)
 
     def updateCustomField(self, cfid, value, sellsyConnector):
         sellsyConnector.updateCustomField("document", self.id, cfid, value)
