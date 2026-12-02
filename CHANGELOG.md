@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.42.0 (2026-12-02)
+
+### Features
+
+- **sellsy:** allow sending emails to creditnotes (ad42bda)
+
 ## 1.41.0 (2026-12-01)
 
 ### Bug Fixes
