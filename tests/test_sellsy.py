@@ -11,7 +11,7 @@ from telecoopcommon.sellsy.sellsyInvoice import SellsyInvoice
 
 parisTZ = pytz.timezone("Europe/Paris")
 
-clientIdPG = 34246953
+CLIENT_ID_PG = 34246953
 opportunityIdPG = 5366993
 clientIdNoOpportunity = 33309487
 
@@ -65,7 +65,7 @@ class TestSellsyV1:
 
         o = sellsy.SellsyOpportunity(id)
         o.load(test_connector)
-        assert o.clientId == str(clientIdPG), "Check client id"
+        assert o.clientId == str(CLIENT_ID_PG), "Check client id"
         assert o.nsce == "1234", "Check nsce"
         assert o.msisdn == "0610658239", "Check msisdn"
         assert o.rio == "1111", "Check RIO"
@@ -113,7 +113,7 @@ class TestSellsyV1:
         assert o.packDepannage == 2, "Check pack dépannage"
 
     def test_get_client(self, test_connector):
-        id = clientIdPG
+        id = CLIENT_ID_PG
         cf = sellsy.sellsyValues["DEV"]["custom_fields"]
         d = datetime.now()
         now = parisTZ.localize(datetime(year=d.year, month=d.month, day=d.day))
@@ -224,7 +224,7 @@ class TestSellsyV1:
         assert c.promoCode == "TESTCODE2", "Check promo code"
 
     def test_get_client_opportunities(self, test_connector):
-        c = sellsy.SellsyClient(clientIdPG)
+        c = sellsy.SellsyClient(CLIENT_ID_PG)
         opps = c.getOpportunities(test_connector)
         assert opps[0].id == str(opportunityIdPG)
 
@@ -236,10 +236,10 @@ class TestSellsyV1:
         o = sellsy.SellsyOpportunity(opportunityIdPG)
         o.load(test_connector)
         c = o.getClient(test_connector)
-        assert c.id == str(clientIdPG), "First access, check client id"
+        assert c.id == str(CLIENT_ID_PG), "First access, check client id"
         # Shouldn't use the connector, so passing an empty object shouldn't be a problem
         c = o.getClient(object())
-        assert c.id == str(clientIdPG), "Second access, check client id"
+        assert c.id == str(CLIENT_ID_PG), "Second access, check client id"
 
     def test_createTask(self, test_connector: TcSellsyConnector):
         testInvoiceId = 52697471  # should match existing invoice in Sellsy Dev env
@@ -259,6 +259,32 @@ class TestSellsyV1:
 
     def test_getServices(self, test_connector: TcSellsyConnector):
         assert test_connector.getServices() != {}
+
+    def test_sellsyInvoice_generate(
+        self, test_connector: TcSellsyConnector, test_logger
+    ):
+        """Make sure that generate() does not raise"""
+        data = {
+            "isPro": False,
+            "sellsyClientId": CLIENT_ID_PG,
+            "isFirstInvoice": True,
+            "amount": 2,
+            "subject": "test subject",
+            "payMediums": {
+                "virement bancaire": "3691812",
+                "carte bancaire": "3691814",
+                "prélèvement": "3691815",
+            },
+            "notes": "test notes",
+            "parentInvoiceId": None,
+            "slimpayMandateStatus": None,
+            "paymentMethod": "Prélèvement",
+            "paymentDelay": 15,
+            "rows": [],
+            "isLastInvoice": False,
+            "automaticValidation": False,
+        }
+        SellsyInvoice.generate(1, data, test_connector, test_logger)
 
     @pytest.mark.skip("Can't test emailing in Sellsy Dev Env")
     def test_sellsyInvoice_generateValidateAndSend(
