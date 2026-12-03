@@ -431,7 +431,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
 
     def getProspectValues(self, id: int):
         cli = self.api(method="Prospects.getOne", params={"id": id})
-        print(json.dumps(cli, indent=2, default=str))
+        # print(json.dumps(cli, indent=2, default=str))
 
         mainContactId = cli["client"]["maincontactid"]
 
@@ -617,7 +617,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
         if searchParams:
             params["search"] = searchParams
         prospects = self.api(method="Prospects.getList", params=params)
-        print(json.dumps(prospects, indent=2, default=str))
+        # print(json.dumps(prospects, indent=2, default=str))
         infos = prospects["infos"]
         nbPages = infos["nbpages"]
         currentPage = 1
@@ -640,7 +640,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
             if infos["pagenum"] <= nbPages:
                 params["pagination"]["pagenum"] = currentPage
                 prospects = self.api(method="Prospects.getList", params=params)
-                print(json.dumps(prospects, indent=2, default=str))
+                # print(json.dumps(prospects, indent=2, default=str))
                 infos = prospects["infos"]
 
         return result
@@ -672,12 +672,17 @@ class TcSellsyConnector(TcSellsyConnectorBase):
 
     def getOpportunityValues(self, id):
         opp = self.api(method="Opportunities.getOne", params={"id": id})
+        # print(json.dumps(opp, indent=2, default=str))
         result = {
             "ident": opp["ident"],
             "name": opp["name"],
             "relationType": opp["relationType"],
             "linkedid": opp["linkedid"],
             "funnelid": opp["funnelid"],
+            "ownerid": opp["ownerid"],
+            "potential": opp["potential"],
+            "dueDate": opp["dueDate"],
+            "proba": opp["proba"],
             "sourceid": opp["source"],
             "created": opp["created"],
             "statusLabel": opp["statusLabel"],
@@ -768,6 +773,20 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                 },
                 "pro-achats-contenu": {"code": "pro-achats-contenu", "boolval": True},
                 "pro-achats-surtaxes": {"code": "pro-achats-surtaxes", "boolval": True},
+                "prix-actuel": {
+                    "code": "prix-actuel",
+                    "defaultValue": "0",
+                    "numericval": 0,
+                },
+                "budget-ligne": {
+                    "code": "budget-ligne",
+                    "defaultValue": "0",
+                    "numericval": 0,
+                },
+                "forfaits-proposes": {
+                    "code": "forfaits-proposes",
+                    "formatted_value": "",
+                },
             },
         }
 
@@ -798,6 +817,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                         "pro-donnees-mobiles",
                         "operateur",
                         "sim-type",
+                        "forfaits-proposes",
                     ]
                     dateFields = [
                         "date-activation-sim-souhaitee",
@@ -833,6 +853,16 @@ class TcSellsyConnector(TcSellsyConnectorBase):
                     ]:
                         try:
                             result["customfields"][code]["numericval"] = int(
+                                field["defaultValue"]
+                            )
+                        except ValueError:
+                            result["customfields"][code]["numericval"] = 0
+                    if code in [
+                        "prix-actuel",
+                        "budget-ligne",
+                    ]:
+                        try:
+                            result["customfields"][code]["numericval"] = float(
                                 field["defaultValue"]
                             )
                         except ValueError:

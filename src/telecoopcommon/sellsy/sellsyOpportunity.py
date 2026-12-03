@@ -19,6 +19,10 @@ class SellsyOpportunity:
         self.clientId = None
         self.client = None
         self.prospectId = None
+        self.staffId = None
+        self.potential = None
+        self.dueDate = None
+        self.probability = None
         self.funnelId = None
         self.sourceId: int
         self.creationDate = None
@@ -63,6 +67,9 @@ class SellsyOpportunity:
         self.proDonneesMobiles = None
         self.proAchatContenu = None
         self.proAchatsSurtaxes = None
+        self.proActualPrice = None
+        self.proWishedPrice = None
+        self.proOfferedPlans = None
 
         self.plans = sellsyValues[self.env]["plans"]
 
@@ -140,6 +147,14 @@ class SellsyOpportunity:
             self.clientId = opp["linkedid"]
         else:
             self.prospectId = opp["linkedid"]
+        self.staffId = opp["ownerid"]
+        self.potential = float(opp["potential"])
+        self.dueDate = (
+            parisTZ.localize(datetime.fromisoformat(opp["dueDate"]))
+            if opp["dueDate"] != "0000-00-00 00:00:00"
+            else None
+        )
+        self.probability = int(opp["proba"])
         self.reference = opp["ident"]
         self.name = opp["name"]
         self.funnelId = int(opp["funnelid"])
@@ -278,6 +293,12 @@ class SellsyOpportunity:
                     self.proAchatContenu = field["boolval"]
                 if code == "pro-achats-surtaxes":
                     self.proAchatsSurtaxes = field["boolval"]
+                if code == "prix-actuel":
+                    self.proActualPrice = field["numericval"]
+                if code == "budget-ligne":
+                    self.proWishedPrice = field["numericval"]
+                if code == "forfaits-proposes":
+                    self.proOfferedPlans = field["formatted_value"].split(",")
 
         if self.plan in self.plans:
             self.planItem = self.plans[self.plan]

@@ -22,6 +22,14 @@ def getOpportunity(runner):
     print(o.sourceId)
     print(o.sourceName)
     print(o.stepName)
+    print(o.proOfferedPlans)
+    print(o.proActualPrice)
+
+
+def getOpportunities(runner):
+    sellsyConnector = runner.getSellsyConnector()
+    opps = sellsyConnector.getOpportunitiesInStep(None, "all", limit=10)
+    print(json.dumps(opps, indent=2, default=str))
 
 
 def getProspect(runner):
@@ -76,6 +84,7 @@ commands = {
     "get-prospect": lambda runner: getProspect(runner),
     "get-prospects": lambda runner: getProspects(runner),
     "get-opportunity": lambda runner: getOpportunity(runner),
+    "get-opportunities": lambda runner: getOpportunities(runner),
     "get-services": lambda runner: print(
         json.dumps(runner.getSellsyConnector().getServices(), indent=2)
     ),
