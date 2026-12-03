@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.43.0 (2026-12-03)
+
+### Features
+
+- **sellsy:** added fields for opportunities (e42eab2)
+
 ## 1.42.0 (2026-12-02)
 
 ### Features
