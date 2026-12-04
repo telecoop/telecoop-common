@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.43.1 (2026-12-04)
+
+### Bug Fixes
+
+- **utils:** fixed some steps ids (64b16a5)
+
 ## 1.43.0 (2026-12-03)
 
 ### Features
