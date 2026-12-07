@@ -1244,7 +1244,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
     def createPayment(self, invoiceId, paymentDate, amount, label, doctype):
         params = {
             "payment": {
-                "date": paymentDate.timestamp(),
+                "date": int(paymentDate.timestamp()),
                 "amount": f"{amount}",
                 "medium": 1,
                 "doctype": doctype,
