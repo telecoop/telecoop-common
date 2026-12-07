@@ -189,7 +189,9 @@ class TcDataClass(TcDataClassBase):
         # 1. an insert during which we'll use the primary key default value
         # 2. OR an update and we don't want to update this column
         if self.id is None:
-            columns = [c for c in columns if c.name != "id"]
+            columns = [
+                c for c in columns if c.name != "id" and not c.name.startswith("_")
+            ]
 
         query = query.format(
             insertValues=",".join([f"%({f.name})s" for f in columns]),
