@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.43.2 (2026-12-07)
+
+### Bug Fixes
+
+- **sellsyOpportunity:** set default value so that attribute is available
+  (3808e53)
+
 ## 1.43.1 (2026-12-04)
 
 ### Bug Fixes
