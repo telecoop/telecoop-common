@@ -24,7 +24,7 @@ class SellsyOpportunity:
         self.dueDate = None
         self.probability = None
         self.funnelId = None
-        self.sourceId: int
+        self.sourceId: int | None = None
         self.creationDate = None
         self.tags = None
         self.stepId: int
