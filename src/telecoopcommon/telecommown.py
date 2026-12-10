@@ -69,9 +69,16 @@ class TeleCommownConnector:
             )
             self.optin(client.msisdn, client.startDate)
 
-    def getImportantEvents(self, startDate: datetime, endDate: datetime) -> dict:
+    def getImportantEvents(
+        self, startDate: datetime, endDate: datetime, customerKey: str | None = None
+    ) -> dict:
         """Get opt-ins and opt-outs from API"""
         endpoint = f"campaigns/{self.CAMPAIN_REF}/subscriptions/important-events"
         params = {"since": startDate.isoformat(), "until": endDate.isoformat()}
+
+        # add customer key if given
+        if customerKey:
+            params["customerKey"] = customerKey
+
         response = self._get(endpoint, params=params)
         return response
