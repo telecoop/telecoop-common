@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.43.0 (2026-12-10)
+
+### Features
+
+- **telecommown:** add tool to get events from telecommown API (d46f3af)
+- **models:** allow to pass pseudo fields (4361ed7)
+- **sellsy:** added fields for opportunities (e42eab2)
+
+### Bug Fixes
+
+- **sellsy:** make sure we send timestamp as int when creating payments in
+  Sellsy (bbf35e7)
+- **sellsyOpportunity:** set default value so that attribute is available
+  (3808e53)
+- **utils:** fixed some steps ids (64b16a5)
+
 ## 1.43.2 (2026-12-07)
 
 ### Bug Fixes
