@@ -166,6 +166,10 @@ class BazileConnector(TcBaseOperatorConnector):
         url = f"/ext/sim/{nsce.replace(' ', '')}"
         return self.get(url)
 
+    def getSimEvents(self, nsce: str) -> dict:
+        url = f"/ext/sim/{nsce.replace(' ', '')}/events"
+        return self.get(url)
+
     def isSimActive(self, nsce: str) -> bool:
         isActive = None
         try:
@@ -327,6 +331,14 @@ class BazileConnector(TcBaseOperatorConnector):
 
         return activationDate
 
+    def getLineStatus(self, msisdn: str, nsce: str) -> str | None:
+        response = self.getSimInfo(nsce)
+        if response["msisdn"] and msisdn != response["msisdn"]:
+            self.logger.warning(
+                f"msisdn and nsce ({nsce}) mismatch ({msisdn} ≠ {response['msisdn']})"
+            )
+        return response["status"]
+
 
 class NormalizedBazileConnector(BazileConnector):
     def getSimInfo(self, nsce: str):
@@ -382,11 +394,3 @@ class NormalizedBazileConnector(BazileConnector):
             if "terminated" in history:
                 result["terminationDate"] = history["terminated"]
         return result
-
-    def getLineStatus(self, msisdn: str, nsce: str) -> str | None:
-        response = self.getSimInfo(nsce)
-        if response["msisdn"] and msisdn != response["msisdn"]:
-            self.logger.warning(
-                f"msisdn and nsce ({nsce}) mismatch ({msisdn} ≠ {response['msisdn']})"
-            )
-        return response["status"]

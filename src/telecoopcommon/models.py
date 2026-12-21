@@ -40,8 +40,17 @@ class TcDataClassBase:
         self._allData = allData
 
     @classmethod
-    def _getFields(cls):
-        return sql.SQL(",").join([sql.Identifier(f.name) for f in fields(cls)])
+    def _getFields(cls) -> sql.Composed:
+        """Return fields as a comma-separated SQL string"""
+
+        return sql.SQL(",").join([sql.Identifier(f.name) for f in cls.filteredFields()])
+
+    @classmethod
+    def filteredFields(cls) -> list:
+        """Override class method
+        Filter fields starting with underscore
+        """
+        return [f for f in fields(cls) if not str(f.name).startswith("_")]
 
     @classmethod
     def _hasIdentifier(cls, **kwargs):
@@ -118,7 +127,7 @@ class TcDataClassBase:
         if values is None:
             key = ",".join(map(str, [getattr(self, f) for f in self.NATURAL_KEY]))
             raise NotInDBError(f"{key} not found")
-        for f in fields(self):
+        for f in self.filteredFields():
             setattr(self, f.name, values[f.name])
         self._allData = True
 
@@ -183,15 +192,15 @@ class TcDataClass(TcDataClassBase):
 
         # Create date has always a default value of now()
         columns = [
-            f for f in fields(self) if f.name not in ["date_created", "date_updated"]
+            f
+            for f in self.filteredFields()
+            if f.name not in ["date_created", "date_updated"]
         ]
         # If column id is present and is not NULL, we'll be doing
         # 1. an insert during which we'll use the primary key default value
         # 2. OR an update and we don't want to update this column
         if self.id is None:
-            columns = [
-                c for c in columns if c.name != "id" and not c.name.startswith("_")
-            ]
+            columns = [c for c in columns if c.name != "id"]
 
         query = query.format(
             insertValues=",".join([f"%({f.name})s" for f in columns]),
@@ -250,7 +259,7 @@ class TcDataClass(TcDataClassBase):
             else:
                 key = ",".join(map(str, [getattr(self, f) for f in self.NATURAL_KEY]))
                 raise NotInDBError(f"{key} not found")
-        for f in fields(self):
+        for f in self.filteredFields():
             setattr(self, f.name, values[f.name])
         self._allData = True
 
