@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.45.0 (2026-12-21)
+
+### Features
+
+- **model:** allow to add meta fields starting with underscore (2c7dadc)
+
 ## 1.44.0 (2026-12-14)
 
 ### Bug Fixes
