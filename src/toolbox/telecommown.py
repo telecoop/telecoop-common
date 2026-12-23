@@ -37,7 +37,7 @@ commands = {
     "get-events": lambda runner: getEvents(
         runner.getTeleCommownConnector(),
         runner.logger,
-        msisdn=runner.getArg("msisdn") if len(runner.args.arguments) > 1 else None,
+        msisdn=runner.getArg("msisdn") if len(runner.args.arguments) > 0 else None,
     )
 }
 
