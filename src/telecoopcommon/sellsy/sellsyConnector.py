@@ -141,7 +141,7 @@ class TcSellsyConnector(TcSellsyConnectorBase):
 
         return response
 
-    def updateCustomField(self, entity: str, entityId: int, cfid: int, value):
+    def updateCustomField(self, entity: str, entityId: int, cfid: int, value) -> dict:
         knownEntities = ["client", "opportunity", "document"]
         if entity not in knownEntities:
             raise ValueError(f"Unknown entity {entity}, should be in {knownEntities}")

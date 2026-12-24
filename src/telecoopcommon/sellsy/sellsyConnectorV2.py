@@ -1,5 +1,5 @@
 import json
-from typing import Tuple
+from typing import List, Tuple
 
 from requests_oauth2client import ApiClient, OAuth2Client
 from requests_oauth2client.auth import OAuth2ClientCredentialsAuth
@@ -78,6 +78,12 @@ class TcSellsyConnectorV2(TcSellsyConnectorBase):
         url = f"{self.url}{endpoint}"
         self.logger.debug(f"Calling Sellsy API v2 DELETE {url}")
         self._connector.delete(endpoint)
+
+    def updateCustomField(self, entity: str, entityId: int, cfid: int, value) -> dict:
+        raise NotImplementedError
+
+    def createTask(self, data: dict, staffIds: List[int] | None = None) -> int:
+        raise NotImplementedError
 
     # === Opportunities
 

@@ -1,6 +1,6 @@
 import os
 from abc import ABC, abstractmethod
-from typing import Tuple
+from typing import List, Tuple
 
 from .utils import sellsyValues
 
@@ -266,6 +266,14 @@ class TcSellsyConnectorBase(ABC):
 
     @abstractmethod
     def _getConnector(self) -> None:
+        pass
+
+    @abstractmethod
+    def updateCustomField(self, entity: str, entityId: int, cfid: int, value) -> dict:
+        pass
+
+    @abstractmethod
+    def createTask(self, data: dict, staffIds: List[int] | None = None) -> int:
         pass
 
     # === Opportunities
