@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.46.0 (2026-12-24)
+
+### Features
+
+- **nats:** add drain method (bf9263a)
+
+### Bug Fixes
+
+- do not check isLastInvoice to determine invoice document type (41ba02c)
+- **telecommown:** wrong args length check (ccaf1ee)
+
 ## 1.45.0 (2026-12-21)
 
 ### Features
