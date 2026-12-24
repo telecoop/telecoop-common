@@ -158,9 +158,7 @@ class SellsyInvoice:
         modelFlex = connector.api(method="Document.getModel", params=params)
 
         rateCategories = connector.getRateCategories()
-        docType = (
-            "creditnote" if data["amount"] < 0 and data["isLastInvoice"] else "invoice"
-        )
+        docType = "creditnote" if data["amount"] < 0 else "invoice"
         params = {
             "document": {
                 "doctype": docType,
