@@ -22,6 +22,9 @@ class TcNatsConnector:
         result = json.loads(response.data.decode())
         return result
 
+    async def drain(self):
+        await self._nCli.drain()
+
 
 def toDash(text: str) -> str:
     return inflection.dasherize(inflection.underscore(text))
