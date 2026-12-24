@@ -45,7 +45,7 @@ class SellsyClient:
         self.meanVoiceUsage = None
         self.phoneState = None
         self.phoneYear = None
-
+        self.generateInvoices: bool = True
         self.optinTeleCommown = None
         self.telecommownStart = None
         self.telecommownEnd = None
@@ -200,6 +200,7 @@ class SellsyClient:
             if code == "facturationmanuelle":
                 if f["formatted_value"] == "hors process":
                     self.autoValidation = None
+                    self.generateInvoices = False
                 else:
                     self.autoValidation = f["formatted_value"] in ["", "automatique"]
             elif code == "facture-unique":
