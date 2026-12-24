@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.47.0 (2026-12-24)
+
+### Features
+
+- **sellsy:** add abstract methods to base connector (f0de438)
+- **models:** merge CRM client model from facturation (499e052)
+- **sellsy:** add new bool field generateInvoices (2c2545e)
+
 ## 1.46.0 (2026-12-24)
 
 ### Features
