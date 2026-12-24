@@ -7,6 +7,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from telecoopcommon.cursor import TcCursor
+from telecoopcommon.sellsy.sellsyConnectorBase import TcSellsyConnectorBase
 
 
 class NotInDBError(RuntimeError):
@@ -278,12 +279,13 @@ class Crm_Client(TcDataClass):
     client_type: str | None = None
     company_name: str | None = None
     is_pro: bool | None = None
-    automatic_validation: bool | None = None
+    automatic_validation: bool = True  # automatically validate in Sellsy or not
+    generate_invoices: bool = True  # generate invoices in DB or not
     birthdate: date | None = None
     referee_code: str = ""
     sponsor_code: str = ""
     promo_code: str = ""
-    discounts: int = 0
+    discounts: int | None = None
     preferred_payment_method: str | None = None
     slimpay_mandate_status: str | None = None
     sponsor_nb_use: int = 0
@@ -315,3 +317,29 @@ class Crm_Client(TcDataClass):
         if len(result) == 0:
             raise NotInDBError()
         return result.pop(0)
+
+    def set_automatic_validation(
+        self,
+        sellsyConnector: TcSellsyConnectorBase,
+        logger,
+        automaticValidation: bool,
+    ):
+        """Set client Automatic Validation
+        If set to true, created invoices with be marked as automaticValidation=True
+        """
+        logger.info(
+            f"[Client] Setting automatic_validation to {automaticValidation} in DB for client {self.reference}"
+        )
+        self.automatic_validation = automaticValidation
+        self.save()
+
+        if self.sellsy_id:
+            logger.info(
+                f"[Client] Setting automatic_validation to {automaticValidation} in Sellsy for client {self.reference}"
+            )
+            sellsyConnector.updateCustomField(
+                "client",
+                self.sellsy_id,
+                sellsyConnector.cfidManuelInvoice,
+                "automatique" if automaticValidation is True else "manuelle",
+            )
