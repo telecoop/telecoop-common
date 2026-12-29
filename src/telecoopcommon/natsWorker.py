@@ -49,9 +49,13 @@ class TcNatsHandler:
 
         self.handler = None
 
+    async def preprocess(self):
+        pass
+
     async def handle(self, method):
         self.logger.debug(f"Handler is calling {self.__class__}#{method}")
         try:
+            await self.preprocess()
             func = getattr(self, method)
             if inspect.iscoroutinefunction(func):
                 self.response["value"] = await func(**self.data)
@@ -177,11 +181,17 @@ async def worker(
             handler.setLevel(newLogLevel)
         logger.log(newLogLevel, "Done")
 
+    def reloadConf():
+        for elt in connectors:
+            if hasattr(connectors[elt], "loadConf"):
+                connectors[elt].loadConf()
+
     loop = asyncio.get_running_loop()
     loop.add_signal_handler(signal.SIGINT, stopSignalHandler)
     loop.add_signal_handler(signal.SIGTERM, stopSignalHandler)
     loop.add_signal_handler(signal.SIGUSR1, logLevelUp)
     loop.add_signal_handler(signal.SIGUSR2, logLevelDown)
+    loop.add_signal_handler(signal.SIGCHLD, reloadConf)
 
     async def disconnectedCb():
         print("Got disconnected...")
@@ -250,6 +260,14 @@ async def testHandler(
         await nCli.publish(reply, data)
 
 
+class FakeConnector:
+    def __init__(self, logger):
+        self.logger = logger
+
+    def loadConf(self):
+        self.logger.info("Loading conf")
+
+
 # Commands
 commands = {
     "publish": lambda runner: asyncio.run(
@@ -268,7 +286,7 @@ commands = {
         "workers",
         testHandler,
         runner.logger,
-        connectors={},
+        connectors={"con1": FakeConnector(runner.logger)},
         cred=runner.config["Nats"]["cred"] if "cred" in runner.config["Nats"] else None,
     ),
 }
