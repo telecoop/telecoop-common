@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.48.0 (2026-12-29)
+
+### Features
+
+- **nats:** added preprocess method and a signal to reload conf (0554601)
+
 ## 1.47.0 (2026-12-24)
 
 ### Features
